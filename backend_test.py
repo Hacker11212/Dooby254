@@ -385,4 +385,7 @@ class BiasharaAPITest(unittest.TestCase):
         print("✅ Dashboard statistics working")
 
 if __name__ == "__main__":
-    unittest.main(argv=['first-arg-is-ignored'], exit=False)
+    # Use TextTestRunner for more control over output
+    suite = unittest.TestLoader().loadTestsFromTestCase(BiasharaAPITest)
+    runner = unittest.TextTestRunner(verbosity=2)
+    runner.run(suite)
