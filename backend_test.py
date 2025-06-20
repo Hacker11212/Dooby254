@@ -24,7 +24,7 @@ class BiasharaAPITest(unittest.TestCase):
     """Test suite for Biashara360 API endpoints"""
     
     def setUp(self):
-        """Setup for each test - create test products"""
+        """Setup for each test - initialize test data containers"""
         self.test_products = []
         self.test_sales = []
     
