@@ -237,7 +237,7 @@ async def get_dashboard():
     # Products near expiry (within 7 days)
     near_expiry_date = datetime.utcnow().date()
     from datetime import timedelta
-    expiry_threshold = near_expiry_date + timedelta(days=7)
+    expiry_threshold = convert_date_to_datetime(near_expiry_date + timedelta(days=7))
     
     near_expiry_cursor = db.products.find({
         "expiry_date": {"$lte": expiry_threshold, "$ne": None}
