@@ -50,6 +50,7 @@ class BiasharaAPITest(unittest.TestCase):
             "selling_price": 150.0,
             "stock_quantity": 50,
             "category": "Electronics",
+            # MongoDB can't handle datetime.date objects directly, use string format
             "expiry_date": (datetime.now() + timedelta(days=90)).strftime("%Y-%m-%d")
         }
         
