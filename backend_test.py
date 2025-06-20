@@ -23,14 +23,17 @@ print(f"Using API URL: {API_URL}")
 class BiasharaAPITest(unittest.TestCase):
     """Test suite for Biashara360 API endpoints"""
     
-    def setUp(self):
-        """Setup for each test - initialize test data containers"""
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.test_products = []
         self.test_sales = []
     
+    def setUp(self):
+        """Setup for each test"""
+        pass
+    
     def tearDown(self):
-        """Clean up after each test - delete test products and sales"""
-        # We don't need to clean up as each test creates unique products
+        """Clean up after each test"""
         pass
     
     def test_01_health_check(self):
