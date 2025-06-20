@@ -8,7 +8,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 from typing import List, Optional
 import uuid
-from datetime import datetime, date
+from datetime import datetime, date, time
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -24,6 +24,12 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Helper function to convert date to datetime for MongoDB
+def convert_date_to_datetime(obj):
+    if isinstance(obj, date) and not isinstance(obj, datetime):
+        return datetime.combine(obj, time.min)
+    return obj
+
 # Data Models
 class Product(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -35,6 +41,13 @@ class Product(BaseModel):
     expiry_date: Optional[date] = None
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
+    
+    def dict(self, *args, **kwargs):
+        data = super().dict(*args, **kwargs)
+        # Convert date to datetime for MongoDB
+        if data.get("expiry_date"):
+            data["expiry_date"] = convert_date_to_datetime(data["expiry_date"])
+        return data
 
 class ProductCreate(BaseModel):
     name: str
