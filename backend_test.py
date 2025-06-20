@@ -385,7 +385,30 @@ class BiasharaAPITest(unittest.TestCase):
         print("✅ Dashboard statistics working")
 
 if __name__ == "__main__":
-    # Use TextTestRunner for more control over output
-    suite = unittest.TestLoader().loadTestsFromTestCase(BiasharaAPITest)
-    runner = unittest.TextTestRunner(verbosity=2)
-    runner.run(suite)
+    # Run tests individually and print results
+    test_cases = [
+        'test_01_health_check',
+        'test_02_create_product',
+        'test_03_get_products',
+        'test_04_get_product_by_id',
+        'test_05_update_product',
+        'test_06_delete_product',
+        'test_07_create_sale',
+        'test_08_get_sales',
+        'test_09_dashboard'
+    ]
+    
+    test_instance = BiasharaAPITest()
+    
+    for test_name in test_cases:
+        print(f"\n{'='*50}")
+        print(f"Running {test_name}")
+        print(f"{'='*50}")
+        test_method = getattr(test_instance, test_name)
+        try:
+            test_method()
+            print(f"✅ {test_name} PASSED")
+        except Exception as e:
+            print(f"❌ {test_name} FAILED: {str(e)}")
+    
+    print("\n✅ All tests completed")
