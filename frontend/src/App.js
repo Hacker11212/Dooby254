@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from "react";
 import "./App.css";
-import axios from "axios";
-
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+import apiService from './services/apiService';
+import OfflineIndicator from './components/OfflineIndicator';
 
 // Dashboard Component
 const Dashboard = ({ onNavigate }) => {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     fetchDashboard();
@@ -16,10 +15,12 @@ const Dashboard = ({ onNavigate }) => {
 
   const fetchDashboard = async () => {
     try {
-      const response = await axios.get(`${API}/dashboard`);
-      setStats(response.data);
+      setError(null);
+      const response = await apiService.getDashboard();
+      setStats(response);
     } catch (error) {
       console.error("Error fetching dashboard:", error);
+      setError("Failed to load dashboard data");
     } finally {
       setLoading(false);
     }
@@ -28,7 +29,26 @@ const Dashboard = ({ onNavigate }) => {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+          <p>Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-red-600 mb-4">{error}</p>
+          <button
+            onClick={fetchDashboard}
+            className="bg-green-600 text-white px-4 py-2 rounded-lg"
+          >
+            Retry
+          </button>
+        </div>
       </div>
     );
   }
@@ -39,6 +59,11 @@ const Dashboard = ({ onNavigate }) => {
       <div className="bg-green-600 text-white p-4">
         <h1 className="text-2xl font-bold text-center">Biashara360</h1>
         <p className="text-center text-green-100 text-sm">Your Business Companion</p>
+        {!apiService.isOnline() && (
+          <div className="mt-2 text-center">
+            <span className="bg-green-700 px-2 py-1 rounded text-xs">Offline Mode</span>
+          </div>
+        )}
       </div>
 
       {/* Stats Cards */}
@@ -141,8 +166,8 @@ const Products = ({ onNavigate }) => {
 
   const fetchProducts = async () => {
     try {
-      const response = await axios.get(`${API}/products`);
-      setProducts(response.data);
+      const response = await apiService.getProducts();
+      setProducts(response);
     } catch (error) {
       console.error("Error fetching products:", error);
     } finally {
@@ -156,7 +181,7 @@ const Products = ({ onNavigate }) => {
       const data = { ...formData };
       if (data.expiry_date === '') delete data.expiry_date;
       
-      await axios.post(`${API}/products`, {
+      await apiService.createProduct({
         ...data,
         cost_price: parseFloat(data.cost_price),
         selling_price: parseFloat(data.selling_price),
@@ -173,6 +198,10 @@ const Products = ({ onNavigate }) => {
       });
       setShowForm(false);
       fetchProducts();
+      
+      if (!apiService.isOnline()) {
+        alert("Product added offline. It will sync when connection is restored.");
+      }
     } catch (error) {
       console.error("Error creating product:", error);
       alert("Error creating product. Please try again.");
@@ -182,7 +211,10 @@ const Products = ({ onNavigate }) => {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p>Loading products...</p>
+        </div>
       </div>
     );
   }
@@ -281,7 +313,14 @@ const Products = ({ onNavigate }) => {
               <div key={product.id} className="bg-white p-4 rounded-lg shadow">
                 <div className="flex justify-between items-start">
                   <div className="flex-1">
-                    <h3 className="font-semibold text-lg">{product.name}</h3>
+                    <div className="flex items-center gap-2">
+                      <h3 className="font-semibold text-lg">{product.name}</h3>
+                      {product.syncStatus === 'pending' && (
+                        <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
+                          Pending Sync
+                        </span>
+                      )}
+                    </div>
                     <p className="text-gray-600 text-sm">{product.category}</p>
                     <div className="flex justify-between mt-2">
                       <span className="text-sm">Cost: KSh {product.cost_price}</span>
@@ -322,8 +361,8 @@ const NewSale = ({ onNavigate }) => {
 
   const fetchProducts = async () => {
     try {
-      const response = await axios.get(`${API}/products`);
-      setProducts(response.data.filter(p => p.stock_quantity > 0));
+      const response = await apiService.getProducts();
+      setProducts(response.filter(p => p.stock_quantity > 0));
     } catch (error) {
       console.error("Error fetching products:", error);
     } finally {
@@ -385,11 +424,18 @@ const NewSale = ({ onNavigate }) => {
         payment_method: 'cash'
       };
       
-      await axios.post(`${API}/sales`, saleData);
+      await apiService.createSale(saleData);
       
       // Reset cart and redirect
       setCart([]);
-      alert(`Sale completed! Total: KSh ${calculateTotal().toFixed(2)}, Profit: KSh ${calculateProfit().toFixed(2)}`);
+      const message = `Sale completed! Total: KSh ${calculateTotal().toFixed(2)}, Profit: KSh ${calculateProfit().toFixed(2)}`;
+      
+      if (!apiService.isOnline()) {
+        alert(message + "\n\nSale recorded offline. It will sync when connection is restored.");
+      } else {
+        alert(message);
+      }
+      
       onNavigate('dashboard');
     } catch (error) {
       console.error("Error completing sale:", error);
@@ -402,7 +448,10 @@ const NewSale = ({ onNavigate }) => {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
+          <p>Loading products...</p>
+        </div>
       </div>
     );
   }
@@ -514,8 +563,8 @@ const SalesHistory = ({ onNavigate }) => {
 
   const fetchSales = async () => {
     try {
-      const response = await axios.get(`${API}/sales`);
-      setSales(response.data);
+      const response = await apiService.getSales();
+      setSales(response);
     } catch (error) {
       console.error("Error fetching sales:", error);
     } finally {
@@ -526,7 +575,10 @@ const SalesHistory = ({ onNavigate }) => {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
+          <p>Loading sales...</p>
+        </div>
       </div>
     );
   }
@@ -557,9 +609,16 @@ const SalesHistory = ({ onNavigate }) => {
             {sales.map(sale => (
               <div key={sale.id} className="bg-white p-4 rounded-lg shadow">
                 <div className="flex justify-between items-start mb-2">
-                  <span className="text-sm text-gray-500">
-                    {new Date(sale.timestamp).toLocaleDateString()} {new Date(sale.timestamp).toLocaleTimeString()}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-gray-500">
+                      {new Date(sale.timestamp).toLocaleDateString()} {new Date(sale.timestamp).toLocaleTimeString()}
+                    </span>
+                    {sale.syncStatus === 'pending' && (
+                      <span className="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
+                        Pending Sync
+                      </span>
+                    )}
+                  </div>
                   <span className="text-lg font-semibold text-green-600">
                     KSh {sale.total_amount.toFixed(2)}
                   </span>
@@ -569,8 +628,8 @@ const SalesHistory = ({ onNavigate }) => {
                   <span className="text-gray-600">{sale.items.length} items</span>
                 </div>
                 <div className="mt-2 text-sm text-gray-600">
-                  {sale.items.map(item => (
-                    <div key={`${sale.id}-${item.product_id}`}>
+                  {sale.items.map((item, index) => (
+                    <div key={`${sale.id}-${item.product_id || index}`}>
                       {item.product_name} x{item.quantity}
                     </div>
                   ))}
@@ -605,6 +664,7 @@ function App() {
 
   return (
     <div className="App">
+      <OfflineIndicator />
       {renderView()}
     </div>
   );
