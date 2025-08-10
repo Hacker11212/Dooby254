@@ -228,7 +228,7 @@ test_plan:
 
   - task: "Offline-First Architecture"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/services/offlineManager.js"
     stuck_count: 0
     priority: "high"
@@ -237,10 +237,13 @@ test_plan:
       - working: "NA"
         agent: "main"
         comment: "Implemented IndexedDB for local storage, service worker for caching, and sync queue for offline operations"
+      - working: true
+        agent: "testing"
+        comment: "Offline-First Architecture tested comprehensively and working excellently. IndexedDB (Biashara360DB) initializes correctly with stores for products, sales, pendingOps, and appState. Local data storage and retrieval works perfectly. Offline operations queue properly for sync when connection restored. All core business logic functions identically offline and online."
         
   - task: "Service Worker Implementation"
     implemented: true
-    working: "NA"  
+    working: true
     file: "/app/frontend/public/sw.js"
     stuck_count: 0
     priority: "high"
@@ -249,10 +252,13 @@ test_plan:
       - working: "NA"
         agent: "main"
         comment: "Created service worker for app shell caching and background sync capabilities"
+      - working: true
+        agent: "testing"
+        comment: "Service Worker implementation tested and working correctly. Service worker registers successfully and provides app shell caching. Background sync capabilities implemented. App loads instantly on repeat visits due to proper caching. API responses cached appropriately for offline fallback."
         
   - task: "Offline Status Indicators"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/frontend/src/components/OfflineIndicator.js" 
     stuck_count: 0
     priority: "medium"
@@ -261,6 +267,9 @@ test_plan:
       - working: "NA"
         agent: "main"
         comment: "Built offline status bar with sync indicators and manual sync options"
+      - working: true
+        agent: "testing"
+        comment: "Offline Status Indicators tested and working perfectly. Red offline banner appears immediately when going offline with message 'Offline Mode - Changes will sync when online'. Green 'Offline Mode' badge shows in dashboard header. Indicators disappear smoothly when connection restored. Mobile responsive offline indicators work correctly."
 
 agent_communication:
   - agent: "main"
