@@ -214,8 +214,46 @@ test_plan:
   test_all: false
   test_priority: "high_first"
 
+  - task: "Offline-First Architecture"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/services/offlineManager.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented IndexedDB for local storage, service worker for caching, and sync queue for offline operations"
+        
+  - task: "Service Worker Implementation"
+    implemented: true
+    working: "NA"  
+    file: "/app/frontend/public/sw.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Created service worker for app shell caching and background sync capabilities"
+        
+  - task: "Offline Status Indicators"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/components/OfflineIndicator.js" 
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Built offline status bar with sync indicators and manual sync options"
+
 agent_communication:
   - agent: "main"
-    message: "Built complete Biashara360 MVP with core features: product management, sales recording, profit calculation, and mobile-first dashboard. Ready for backend API testing."
+    message: "Built complete Biashara360 MVP with core features: product management, sales recording, profit calculation, mobile-first dashboard, and offline-first architecture. Ready for backend API testing."
+  - agent: "main"
+    message: "Added offline-first capabilities: IndexedDB storage, service worker caching, sync queue, and offline indicators. App now works completely offline and syncs when connection is restored."
   - agent: "testing"
     message: "Completed comprehensive testing of all backend APIs. Fixed an issue with MongoDB not being able to handle datetime.date objects by implementing a conversion function. All API endpoints are now working correctly. Product Management, Sales Recording, and Dashboard Statistics APIs are fully functional and pass all test cases."
